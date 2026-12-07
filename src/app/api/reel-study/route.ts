@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { promisify } from "node:util";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { isLocalRequest } from "@/lib/local-request";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,22 +19,6 @@ const MAX_LIBRARY_STUDIES = 10;
 
 function outputRoot(): string {
   return path.resolve(process.cwd(), process.env.REEL_WATCHER_OUT_DIR ?? "signalroom-data/reel-watcher");
-}
-
-function isLocalRequest(request: NextRequest): boolean {
-  const loopbackHosts = ["localhost", "127.0.0.1", "::1"];
-  const hostName = request.nextUrl.hostname.replace(/^\[|\]$/g, "");
-  if (!loopbackHosts.includes(hostName)) return false;
-
-  const origin = request.headers.get("origin");
-  if (!origin) return true;
-
-  try {
-    const originHost = new URL(origin).hostname.replace(/^\[|\]$/g, "");
-    return loopbackHosts.includes(originHost) && originHost === hostName;
-  } catch {
-    return false;
-  }
 }
 
 export async function GET(request: NextRequest) {

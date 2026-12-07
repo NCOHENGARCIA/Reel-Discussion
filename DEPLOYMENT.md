@@ -2,9 +2,9 @@
 
 Signalroom has two intentionally separate modes:
 
-- The Next.js app runs on an Apple Silicon Mac and invokes reel-watcher locally.
-  It is not a hosted video-analysis service. Follow [README.md](README.md) to
-  install and run it.
+- The Next.js app runs locally and can invoke reel-watcher for video analysis
+  and Agent-Reach for optional Instagram post discovery. Neither is a hosted
+  service; follow [README.md](README.md) to install and run the local app.
 - The static site in `docs/` can be published on GitHub Pages. It imports the
   JSON studies produced by the local app and stores them in the current
   browser's IndexedDB. Pages cannot run the reel-watcher CLI or analyze videos.

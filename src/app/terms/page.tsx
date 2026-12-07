@@ -9,8 +9,9 @@ export default function TermsPage() {
       <p>Signalroom and reel-watcher provide automated research estimates, not verified facts or a guarantee of reach, streams, sales, audience fit, or marketing outcomes. Model-generated interpretations may be inaccurate and should be checked against the original video.</p>
       <h2>Use sources respectfully</h2>
       <p>Only analyze video files you are entitled to use. Do not present another creator’s work as your own, use the tool to harass or target creators, or redistribute media or analysis in ways that violate creators’ rights or platform rules.</p>
+      <p>Instagram discovery is optional, experimental, and powered by <a href="https://github.com/Panniantong/Agent-Reach" target="_blank" rel="noreferrer">Agent-Reach</a>, a separate third-party tool. Use it only to access posts you are permitted to view, and follow Instagram's and Agent-Reach's terms and usage limits. Signalroom does not download Instagram videos.</p>
       <h2>Local-only software</h2>
-      <p>This Signalroom integration is intended for local development on Apple Silicon and is disabled in production. You are responsible for reviewing the upstream tool’s hardware, privacy, and usage requirements.</p>
+      <p>The Signalroom integrations are intended for local development and are disabled in production. You are responsible for reviewing the upstream tools’ hardware, privacy, and usage requirements.</p>
       <p><a href="/privacy">Privacy</a> · <a href="https://github.com/jakeb144/reel-watcher" target="_blank" rel="noreferrer">reel-watcher</a></p>
     </article>
   </div></main>;
