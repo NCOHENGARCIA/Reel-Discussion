@@ -59,6 +59,12 @@ AI models (roughly 6 GB on Macs under 32 GB RAM, or about 20 GB on Macs with 32
 GB or more); allow several minutes per video. The tool and interface are
 intended for local development on Apple Silicon and are disabled in production.
 
+To present the output format without installing reel-watcher, open
+**Show complete demo report** in the local video workspace. It uses the
+fictional `DEMO-001` study from `docs/example-study.json`; none of its findings
+come from your selected file or Complex Pop. Use **Download demo JSON** to
+import the sample into the GitHub Pages library.
+
 ## Optional Instagram discovery
 
 Install Agent-Reach from its official GitHub release, then configure its

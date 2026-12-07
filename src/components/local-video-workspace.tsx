@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import demoStudyJson from "../../docs/example-study.json";
 
 type Study = {
   code?: string;
@@ -46,6 +47,8 @@ type Study = {
   }>;
 };
 
+const presentationDemo = demoStudyJson satisfies Study;
+
 function present(value: string | undefined): string {
   return value?.trim() || "Not detected";
 }
@@ -66,13 +69,23 @@ function safeInstagramUrl(value: string | undefined): string | null {
   }
 }
 
-function StudyCard({ study, index }: { study: Study; index: number }) {
+function StudyCard({ study, index, isDemo = false }: { study: Study; index: number; isDemo?: boolean }) {
   const analysis = study.analysis;
   const beats = analysis?.structure_beats ?? [];
   const sourceUrl = safeInstagramUrl(study.url);
   const title = study.post?.caption?.trim() || `Video study ${study.code ?? index + 1}`;
+  const metrics: { label: string; value: string }[] = [];
+  const duration = study.facts?.duration_s ?? study.post?.duration_s;
+  if (typeof duration === "number") metrics.push({ label: "DURATION", value: `${Math.round(duration)} sec` });
+  if (typeof study.facts?.cuts === "number") metrics.push({ label: "CUTS", value: String(study.facts.cuts) });
+  if (typeof study.facts?.cuts_per_10s === "number") metrics.push({ label: "CUTS / 10 SEC", value: study.facts.cuts_per_10s.toFixed(1) });
+  if (typeof study.facts?.broll_share_est === "number") metrics.push({ label: "B-ROLL ESTIMATE", value: `${Math.round(study.facts.broll_share_est * 100)}%` });
 
   return <article className="study-result">
+    {isDemo ? <div className="demo-disclaimer" role="note">
+      <strong>FICTIONAL PRESENTATION DEMO · NOT A REAL VIDEO ANALYSIS</strong>
+      <p>This sample creator, transcript, visuals, timestamps, and measurements are invented. They are not from Complex Pop or the selected file.</p>
+    </div> : null}
     <div className="study-result-heading">
       <div>
         <span className="number">VIDEO STUDY {String(index + 1).padStart(2, "0")}</span>
@@ -81,6 +94,9 @@ function StudyCard({ study, index }: { study: Study; index: number }) {
       </div>
       {sourceUrl ? <a className="link-button" href={sourceUrl} target="_blank" rel="noopener noreferrer">Open original reel ↗</a> : null}
     </div>
+    {metrics.length ? <div className="study-metrics" aria-label="Video measurements">
+      {metrics.map((metric) => <div key={metric.label}><strong>{metric.value}</strong><span>{metric.label}</span></div>)}
+    </div> : null}
     {!analysis ? <p>Study metadata was saved, but no structured analysis was returned.</p> : <>
       <div className="study-grid">
         <article className="study-field study-hook"><span className="study-label">OPENING HOOK · {present(analysis.hook?.type)}</span><strong>Spoken</strong><p>{present(analysis.hook?.spoken)}</p><strong>On screen</strong><p>{present(analysis.hook?.on_screen)}</p><strong>Visual</strong><p>{present(analysis.hook?.visual)}</p></article>
@@ -90,11 +106,11 @@ function StudyCard({ study, index }: { study: Study; index: number }) {
         <article className="study-field"><span className="study-label">TAKEAWAY FOR YOUR RESEARCH</span><p>{present(analysis.takeaway?.insight)}</p>{analysis.takeaway?.action ? <p><strong>Possible thing to test:</strong> {analysis.takeaway.action}</p> : null}<p className="subtle">Use as a prompt for your own creative judgment, not as a formula.</p></article>
         <article className="study-field"><span className="study-label">GIVEAWAY / CTA ASSET</span>{study.giveaway?.offered ? <><p><strong>{study.giveaway.keyword || "Offer detected"}</strong> · {present(study.giveaway.channel)}</p><p>{present(study.giveaway.what_they_get)}</p></> : <p>No giveaway detected.</p>}{study.comment_words_detected?.length ? <p>Detected words: {study.comment_words_detected.join(", ")}</p> : null}</article>
       </div>
-      {study.hook_frame_text?.length ? <details className="study-transcript"><summary>Text detected in opening frames</summary><ul>{study.hook_frame_text.map((line, lineIndex) => <li key={`${lineIndex}-${line}`}>{line}</li>)}</ul></details> : null}
-      {study.frames?.length ? <details className="study-transcript"><summary>Frame-by-frame visual notes · {study.frames.length} frames</summary><div className="frame-notes">{study.frames.map((frame, frameIndex) => <article key={`${frame.t ?? frameIndex}-${frameIndex}`}><time>{timestamp(frame.t)}</time><div><strong>{present(frame.shot_type)}</strong><p>{present(frame.visual?.what_it_shows)}</p>{frame.visual?.on_screen_text ? <p>Text: “{frame.visual.on_screen_text}”</p> : null}{frame.visual?.editing_technique?.length ? <p>Editing: {frame.visual.editing_technique.join(", ")}</p> : null}{frame.visual?.worth_studying?.why ? <p>Study note: {frame.visual.worth_studying.why}</p> : null}</div></article>)}</div></details> : null}
-      {study.transcript?.text ? <details className="study-transcript"><summary>Transcript{study.transcript.language ? ` · ${study.transcript.language}` : ""}</summary><p>{study.transcript.text}</p>{study.transcript.words?.length ? <details className="word-timing"><summary>Show word timings · {study.transcript.words.length} words</summary><div>{study.transcript.words.slice(0, 500).map((word, wordIndex) => <span key={`${word.s ?? wordIndex}-${wordIndex}`}><time>{timestamp(word.s)}</time> {word.w} </span>)}</div></details> : null}</details> : null}
+      {study.hook_frame_text?.length ? <details className="study-transcript" open={isDemo}><summary>Text detected in opening frames</summary><ul>{study.hook_frame_text.map((line, lineIndex) => <li key={`${lineIndex}-${line}`}>{line}</li>)}</ul></details> : null}
+      {study.frames?.length ? <details className="study-transcript" open={isDemo}><summary>Frame-by-frame visual notes · {study.frames.length} frames</summary><div className="frame-notes">{study.frames.map((frame, frameIndex) => <article key={`${frame.t ?? frameIndex}-${frameIndex}`}><time>{timestamp(frame.t)}</time><div><strong>{present(frame.shot_type)}</strong><p>{present(frame.visual?.what_it_shows)}</p>{frame.visual?.on_screen_text ? <p>Text: “{frame.visual.on_screen_text}”</p> : null}{frame.visual?.editing_technique?.length ? <p>Editing: {frame.visual.editing_technique.join(", ")}</p> : null}{frame.visual?.worth_studying?.why ? <p>Study note: {frame.visual.worth_studying.why}</p> : null}</div></article>)}</div></details> : null}
+      {study.transcript?.text ? <details className="study-transcript" open={isDemo}><summary>Transcript{study.transcript.language ? ` · ${study.transcript.language}` : ""}</summary><p>{study.transcript.text}</p>{study.transcript.words?.length ? <details className="word-timing"><summary>Show word timings · {study.transcript.words.length} words</summary><div>{study.transcript.words.slice(0, 500).map((word, wordIndex) => <span key={`${word.s ?? wordIndex}-${wordIndex}`}><time>{timestamp(word.s)}</time> {word.w} </span>)}</div></details> : null}</details> : null}
     </>}
-    <p className="study-caveat">Automated transcript and visual-analysis estimates can be wrong. Check quotes, timestamps, and interpretations against the original. This study describes one reel; it does not show what caused its performance.</p>
+    <p className="study-caveat">{isDemo ? "This fictional report demonstrates the output format only; it is not evidence about any real creator or video." : "Automated transcript and visual-analysis estimates can be wrong. Check quotes, timestamps, and interpretations against the original. This study describes one reel; it does not show what caused its performance."}</p>
   </article>;
 }
 
@@ -105,6 +121,7 @@ export function LocalVideoWorkspace() {
   const [loadingLibrary, setLoadingLibrary] = useState(true);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showDemo, setShowDemo] = useState(false);
 
   useEffect(() => {
     if (process.env.NODE_ENV === "production") return;
@@ -152,13 +169,17 @@ export function LocalVideoWorkspace() {
     }
   }
 
-  function downloadStudies() {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(studies, null, 2)], { type: "application/json" }));
+  function downloadJson(value: unknown, fileName: string) {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = "signalroom-reel-studies.json";
+    link.download = fileName;
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function downloadStudies() {
+    downloadJson(studies, "signalroom-reel-studies.json");
   }
 
   return <section id="research" className="workspace" aria-label="Local video research workspace">
@@ -168,6 +189,26 @@ export function LocalVideoWorkspace() {
         <h2>Start with the source.</h2>
         <p>Choose video files you have permission to analyze. Signalroom passes them to reel-watcher's local mode; it does not fetch social-media URLs or send video to an analysis API.</p>
       </div>
+      <div className="presentation-demo">
+        <div>
+          <p className="number">PRESENTATION MODE / FICTIONAL SAMPLE</p>
+          <h3>Need a complete report right now?</h3>
+          <p>Open a finished example without installing reel-watcher. It uses fictional data and does not analyze your selected video or any Instagram Reel.</p>
+        </div>
+        <div className="presentation-actions">
+          <button className="button dark" type="button" aria-expanded={showDemo} aria-controls="presentation-demo-report" onClick={() => setShowDemo((current) => !current)}>
+            {showDemo ? "Hide demo report" : "Show complete demo report"}
+          </button>
+          <button className="track-button" type="button" onClick={() => downloadJson(presentationDemo, "signalroom-fictional-demo-study.json")}>Download demo JSON</button>
+        </div>
+      </div>
+      {showDemo ? <section id="presentation-demo-report" className="presentation-report" aria-label="Fictional presentation demo report">
+        <div className="presentation-report-heading">
+          <div><p className="number">COMPLETE SAMPLE / DEMO-001</p><h3>Behind-the-song reveal</h3></div>
+          <p>Every creator, transcript, visual note, timestamp, and measurement in this report is fictional.</p>
+        </div>
+        <StudyCard study={presentationDemo} index={0} isDemo />
+      </section> : null}
       <form className="local-study-form" onSubmit={submit}>
         <label className="field-label" htmlFor="local-study-files">Video files</label>
         <div className="local-study-controls">
@@ -188,7 +229,7 @@ export function LocalVideoWorkspace() {
         <button className="button dark" disabled={!files.length || !confirmRights || working || Boolean(error)}>{working ? "Studying videos locally…" : "Build my video studies"}</button>
       </form>
       {working ? <div className="local-study-status" role="status">reel-watcher is analyzing your files locally. The first run may download several GB of models and take a while. Keep this tab open.</div> : null}
-      {error ? <div className="error local-study-error" role="alert">{error}</div> : null}
+      {error ? <div className="error local-study-error" role="alert">{error}{error.includes("reel-watcher is not installed") ? <p>Use the presentation demo above for a complete fictional sample, or follow the local setup instructions to enable real analysis.</p> : null}</div> : null}
       {loadingLibrary ? <div className="local-study-status" role="status">Loading your local video library…</div> : null}
       {!loadingLibrary && studies.length === 0 && !working ? <div className="empty library-empty"><div><strong>Your video study library is empty.</strong><br />Choose a local video file to get started.</div></div> : null}
       {studies.length ? <section className="batch-results" aria-live="polite">
