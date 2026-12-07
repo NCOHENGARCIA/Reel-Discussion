@@ -1,0 +1,137 @@
+{
+  "code": "DEMO-001",
+  "kind": "reel",
+  "collections": [
+    "DEMO - FICTIONAL"
+  ],
+  "post": {
+    "caption": "[FICTIONAL DEMO] A musician shares the one-word rewrite that changed a chorus.",
+    "author": "signalroom_demo",
+    "post_date": "2026-12-07",
+    "duration_s": 22
+  },
+  "analysis": {
+    "hook": {
+      "spoken": "I almost threw this chorus away.",
+      "on_screen": "I changed one word.",
+      "visual": "A songwriter points to a lyric in a notebook before performing the revised line.",
+      "type": "curiosity"
+    },
+    "format": "Behind-the-song reveal with a short performance",
+    "why_it_works": "The opening names a creative decision and leaves a small question unresolved; the performance then shows the result. This describes structure, not likely reach.",
+    "structure_beats": [
+      {
+        "t": 0,
+        "beat": "Open with the problem",
+        "what": "The songwriter says the chorus nearly got cut."
+      },
+      {
+        "t": 4,
+        "beat": "Name the change",
+        "what": "One word is introduced as the reason for revisiting the line."
+      },
+      {
+        "t": 8,
+        "beat": "Show the revision",
+        "what": "The first version of the lyric is shown in the notebook."
+      },
+      {
+        "t": 12,
+        "beat": "Perform the payoff",
+        "what": "The revised line is sung over a simple guitar part."
+      },
+      {
+        "t": 19,
+        "beat": "Invite a response",
+        "what": "The creator asks which line the viewer would keep."
+      }
+    ],
+    "shot_types": [
+      "close-up",
+      "medium shot"
+    ],
+    "graphics_motion": "A brief static text overlay emphasizes the lyric change.",
+    "setting": "Home recording corner",
+    "cta": {
+      "spoken": "Which line would you keep?",
+      "on_screen": "Which line would you keep?",
+      "comment_word": "",
+      "link_or_follow": ""
+    },
+    "takeaway": {
+      "relevant": true,
+      "area": "songwriting presentation",
+      "insight": "Show the creative choice behind a line, not only the finished chorus.",
+      "action": "Try two honest opening lines for a behind-the-song clip, then compare how your own audience responds."
+    }
+  },
+  "facts": {
+    "duration_s": 22,
+    "cuts": 4,
+    "cuts_per_10s": 1.8,
+    "broll_share_est": 0.18
+  },
+  "transcript": {
+    "language": "en",
+    "text": "I almost threw this chorus away. I changed one word: I stayed too long became I stayed for the song. Which line would you keep?"
+  },
+  "hook_frame_text": [
+    "I changed one word."
+  ],
+  "comment_words_detected": [],
+  "music_sfx": {
+    "music": "Original acoustic guitar performance",
+    "sfx": "No distinct sound effects"
+  },
+  "frames": [
+    {
+      "t": 0,
+      "shot_type": "close-up",
+      "visual": {
+        "on_screen_text": "I changed one word.",
+        "graphic_type": "text overlay",
+        "what_it_shows": "A notebook with one lyric underlined.",
+        "editing_technique": [
+          "cold open",
+          "hard cut"
+        ],
+        "worth_studying": {
+          "worth": true,
+          "why": "The creative revision is the premise before the performance begins."
+        }
+      }
+    },
+    {
+      "t": 8,
+      "shot_type": "medium shot",
+      "visual": {
+        "on_screen_text": "I stayed too long",
+        "graphic_type": "handwritten lyric",
+        "what_it_shows": "The songwriter points at the first lyric version.",
+        "editing_technique": [
+          "cut on gesture"
+        ],
+        "worth_studying": {
+          "worth": true,
+          "why": "The visual gives context for the change without a long explanation."
+        }
+      }
+    },
+    {
+      "t": 12,
+      "shot_type": "medium shot",
+      "visual": {
+        "on_screen_text": "I stayed for the song",
+        "graphic_type": "lyric subtitle",
+        "what_it_shows": "The revised line is sung directly to camera.",
+        "editing_technique": [
+          "performance payoff"
+        ],
+        "worth_studying": {
+          "worth": true,
+          "why": "The viewer hears the revised line immediately after seeing the original."
+        }
+      }
+    }
+  ]
+}
