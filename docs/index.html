@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="A private, browser-based library for short-form video studies created with reel-watcher.">
+  <title>Signalroom — field notes</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #111114;
+      --muted: #66666b;
+      --line: #dedee1;
+      --blue: #2764ed;
+      --paper: #fff;
+      --soft: #f5f6f8;
+      --grid: #eeeeef;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px), linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 112px 112px;
+      font: 15px/1.5 Arial, Helvetica, sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button, select, summary { cursor: pointer; }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+    .page-shell { max-width: 1440px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 72px); }
+    .topbar { height: 78px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); }
+    .brand { display: inline-flex; gap: 10px; align-items: center; font-size: 20px; font-weight: 600; letter-spacing: -.055em; text-decoration: none; }
+    .brand-mark { color: var(--blue); font-size: 23px; }
+    .nav { display: flex; align-items: center; gap: 24px; font-size: 12px; }
+    .nav a { text-decoration: none; }
+    .nav-link { color: var(--muted); }
+    .nav-pill, .outline-button, .action-button, .small-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 12px;
+      line-height: 1.2;
+      transition: border-color .15s ease, color .15s ease, background .15s ease;
+    }
+    .nav-pill { padding: 9px 14px; }
+    .nav-pill span, .outline-button span { color: var(--blue); }
+    .nav-pill:hover, .outline-button:hover, .small-button:hover { border-color: var(--blue); color: var(--blue); }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(250px, .7fr);
+      align-items: end;
+      gap: clamp(32px, 7vw, 110px);
+      padding: clamp(76px, 10vw, 140px) 0 70px;
+    }
+    .eyebrow, .section-index, .metric-label, .field-label, .study-index {
+      color: var(--blue);
+      font: 700 10px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .eyebrow { margin: 0 0 24px; }
+    h1 { max-width: 850px; margin: 0; font-size: clamp(54px, 8.6vw, 112px); font-weight: 400; letter-spacing: -.085em; line-height: .89; }
+    h1 em { color: var(--blue); font-style: normal; }
+    .hero-aside { padding: 0 0 4px clamp(20px, 3vw, 44px); border-left: 1px solid var(--line); }
+    .hero-aside .section-index { margin: 0 0 18px; color: var(--muted); }
+    .hero-aside p:not(.section-index) { margin: 0; color: #55555a; font-size: 15px; line-height: 1.6; }
+    .outline-button { min-width: 190px; justify-content: space-between; margin-top: 24px; padding: 12px 15px; }
+    .topic-ribbon { display: flex; gap: 10px; overflow-x: auto; padding: 15px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); scrollbar-width: thin; }
+    .topic-ribbon span { flex: 0 0 auto; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; color: #4d4d52; font-size: 11px; }
+    .topic-ribbon span::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 8px 1px 0; border-radius: 50%; background: var(--blue); }
+    .library-section { padding: 88px 0 90px; }
+    .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 24px; }
+    .section-heading h2, .method h2 { margin: 7px 0 0; font-size: clamp(34px, 4vw, 54px); font-weight: 400; letter-spacing: -.07em; line-height: .98; }
+    .section-heading p { max-width: 540px; margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .action-button { min-height: 40px; padding: 10px 15px; }
+    .action-button.primary { background: var(--ink); color: #fff; }
+    .action-button.primary:hover { border-color: var(--blue); background: var(--blue); }
+    .action-button:disabled { opacity: .45; cursor: not-allowed; }
+    .import-panel { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 20px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); }
+    .import-panel strong { display: block; font-size: 14px; font-weight: 500; }
+    .import-panel p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .file-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+    .import-panel.is-dragging { background: #f3f6ff; }
+    .status { min-height: 24px; margin: 10px 0 0; color: #24502b; font-size: 12px; }
+    .status.error { color: #a33124; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); margin: 24px 0 28px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .metric { padding: 17px 18px 17px 0; }
+    .metric + .metric { padding-left: 18px; border-left: 1px solid var(--line); }
+    .metric strong { display: block; font-size: 30px; font-weight: 400; letter-spacing: -.06em; line-height: 1; }
+    .metric-label { display: block; margin-top: 8px; color: var(--muted); font-size: 9px; }
+    .library-tools { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 12px; }
+    .file-label { display: block; margin-bottom: 6px; color: var(--muted); font: 700 9px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
+    .search { width: min(390px, 100%); min-height: 42px; padding: 9px 12px; border: 1px solid #c9c9cd; border-radius: 2px; background: #fff; font-size: 12px; }
+    .filter-select { min-height: 42px; padding: 8px 30px 8px 11px; border: 1px solid #c9c9cd; border-radius: 2px; background: #fff; color: var(--ink); font-size: 12px; }
+    .study-list { border-top: 1px solid var(--ink); }
+    .empty-state { padding: 58px 20px; border-bottom: 1px solid var(--line); text-align: center; }
+    .empty-state strong { display: block; font-size: 18px; font-weight: 400; letter-spacing: -.03em; }
+    .empty-state p { margin: 7px auto 0; color: var(--muted); font-size: 12px; }
+    .study-card { padding: 24px 0; border-bottom: 1px solid var(--line); }
+    .study-head { display: flex; justify-content: space-between; align-items: start; gap: 18px; }
+    .study-title { margin: 6px 0 2px; font-size: clamp(21px, 3vw, 30px); font-weight: 400; letter-spacing: -.06em; line-height: 1.12; overflow-wrap: anywhere; }
+    .study-meta { margin: 0; color: var(--muted); font-size: 11px; }
+    .study-actions { display: flex; flex: 0 0 auto; gap: 7px; }
+    .small-button { padding: 8px 11px; border-color: var(--line); font-size: 10px; }
+    .data-ribbon { display: flex; gap: 8px; overflow-x: auto; padding: 16px 0 12px; }
+    .data-ribbon span { flex: 0 0 auto; max-width: 320px; overflow: hidden; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; color: #45454a; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .data-ribbon b { margin-right: 5px; color: var(--blue); font: 700 9px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .05em; }
+    details.study-details { border-top: 1px solid var(--line); }
+    details.study-details > summary, details.transcript > summary { padding: 12px 0 2px; font-size: 11px; font-weight: 600; }
+    .detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 9px; border-top: 1px solid var(--line); }
+    .detail-cell { min-width: 0; padding: 15px 16px 15px 0; border-bottom: 1px solid var(--line); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+    .detail-cell + .detail-cell { padding-left: 16px; border-left: 1px solid var(--line); }
+    .detail-cell p { margin: 4px 0 0; white-space: pre-wrap; }
+    .detail-cell .field-label { display: block; color: var(--blue); font-size: 9px; }
+    .beat-list { margin: 5px 0 0; padding: 0; list-style: none; }
+    .beat-list li { display: grid; grid-template-columns: 35px minmax(0, 1fr); gap: 7px; padding: 6px 0; border-top: 1px solid var(--line); }
+    .beat-list time { color: var(--blue); font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .beat-list p { margin: 2px 0 0; }
+    .transcript { margin-top: 10px; border-top: 1px solid var(--line); }
+    .transcript p { white-space: pre-wrap; font-size: 11px; }
+    .caveat { margin: 18px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .method { display: grid; grid-template-columns: minmax(240px, .8fr) minmax(0, 1.2fr); gap: clamp(30px, 8vw, 120px); margin: 10px 0 88px; padding-top: 28px; border-top: 1px solid var(--ink); }
+    .method h2 { margin-top: 16px; font-size: clamp(40px, 6vw, 72px); line-height: .93; }
+    .method-copy { border-top: 1px solid var(--line); }
+    .method-item { padding: 18px 0 22px; border-bottom: 1px solid var(--line); }
+    .method-item strong { display: block; margin: 7px 0; font-size: 24px; font-weight: 400; letter-spacing: -.05em; }
+    .method-item p { max-width: 560px; margin: 0; color: var(--muted); font-size: 12px; }
+    footer { display: flex; justify-content: space-between; gap: 16px; padding: 22px 0 32px; border-top: 1px solid var(--ink); color: var(--muted); font-size: 10px; }
+    footer p { margin: 0; }
+    footer a { color: inherit; }
+    @media (max-width: 800px) {
+      .hero { grid-template-columns: 1fr; gap: 28px; padding: 76px 0 46px; }
+      .hero-aside { max-width: 540px; padding-left: 18px; }
+      .section-heading { align-items: flex-start; flex-direction: column; }
+      .method { grid-template-columns: 1fr; gap: 28px; }
+    }
+    @media (max-width: 560px) {
+      body { background-size: 88px 88px; }
+      .page-shell { padding-right: 16px; padding-left: 16px; }
+      .topbar { height: 68px; }
+      .brand { font-size: 18px; }
+      .nav { gap: 10px; }
+      .nav-link { display: none; }
+      h1 { font-size: clamp(48px, 14vw, 74px); }
+      .hero { padding-top: 60px; }
+      .hero-aside p:not(.section-index) { font-size: 14px; }
+      .library-section { padding: 66px 0; }
+      .import-panel, .library-tools, .study-head { align-items: flex-start; flex-direction: column; }
+      .metrics { grid-template-columns: 1fr 1fr 1fr; }
+      .metric { padding-right: 9px; }
+      .metric + .metric { padding-left: 9px; }
+      .metric strong { font-size: 24px; }
+      .metric-label { font-size: 8px; }
+      .detail-grid { grid-template-columns: 1fr; }
+      .detail-cell, .detail-cell + .detail-cell { padding: 13px 0; border-left: 0; }
+      .study-actions { flex-wrap: wrap; }
+      .method { margin-bottom: 58px; }
+      footer { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Signalroom home"><span class="brand-mark" aria-hidden="true">✳</span>signalroom</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a class="nav-link" href="#method">Method</a>
+        <a class="nav-pill" href="#library">Your library <span aria-hidden="true">↘</span></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">A FIELD GUIDE FOR SHORT-FORM VIDEO</p>
+          <h1>Learn from the cut.<br>Keep your own <em>voice.</em></h1>
+        </div>
+        <div class="hero-aside">
+          <p class="section-index">INDEPENDENT RESEARCH / 01</p>
+          <p>Bring your reel-watcher studies here to browse hooks, structure, edits, and calls to action. Your library stays in this browser; video analysis still happens locally on your Mac.</p>
+          <a class="outline-button" href="#library">Explore the library <span aria-hidden="true">↘</span></a>
+        </div>
+      </section>
+
+      <div class="topic-ribbon" aria-label="Study categories">
+        <span>Opening hook</span><span>Structure beats</span><span>Cut rhythm</span><span>On-screen language</span><span>Ending &amp; CTA</span><span>Creative takeaway</span>
+      </div>
+
+      <section class="library-section" id="library">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">YOUR RESEARCH / 02</p>
+            <h2>A library for looking closer.</h2>
+            <p>Import JSON exported by your local Signalroom workspace or reel-watcher. The files are read in this browser and saved on this device only.</p>
+          </div>
+          <div class="actions">
+            <button class="action-button primary" id="choose-files" type="button">Import study JSON <span aria-hidden="true">+</span></button>
+            <button class="action-button" id="export-library" type="button" disabled>Export library <span aria-hidden="true">↗</span></button>
+            <input class="file-input" id="study-files" type="file" accept=".json,application/json" multiple aria-label="Choose reel-watcher JSON study files">
+          </div>
+        </div>
+
+        <div class="import-panel" id="drop-zone">
+          <div>
+            <strong>Drop study files here, or choose files above.</strong>
+            <p>Accepts a single study, a list of studies, or a bundle with a “studies” array. No video files are uploaded.</p>
+          </div>
+          <span class="section-index">JSON / LOCAL ONLY</span>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite">Opening your private browser library…</p>
+
+        <div class="metrics" aria-label="Library summary">
+          <div class="metric"><strong id="metric-studies">0</strong><span class="metric-label">SAVED STUDIES</span></div>
+          <div class="metric"><strong id="metric-runtime">—</strong><span class="metric-label">VIDEO MINUTES</span></div>
+          <div class="metric"><strong id="metric-transcripts">0</strong><span class="metric-label">WITH TRANSCRIPTS</span></div>
+        </div>
+
+        <div class="library-tools">
+          <label>
+            <span class="file-label">Search your studies</span>
+            <input class="search" id="search" type="search" placeholder="Search title, creator, hook…" autocomplete="off">
+          </label>
+          <label>
+            <span class="file-label">Show</span>
+            <select class="filter-select" id="filter">
+              <option value="all">All studies</option>
+              <option value="transcript">With transcripts</option>
+              <option value="takeaway">With takeaways</option>
+            </select>
+          </label>
+        </div>
+        <div class="study-list" id="study-list" aria-live="polite"></div>
+      </section>
+
+      <section class="method" id="method">
+        <div>
+          <p class="eyebrow">THE METHOD / 03</p>
+          <h2>Look closely.<br>Make it your own.</h2>
+        </div>
+        <div class="method-copy">
+          <article class="method-item">
+            <span class="section-index">01 — LOCAL ANALYSIS</span>
+            <strong>Video stays on your Mac.</strong>
+            <p>GitHub Pages cannot run reel-watcher. Analyze files in the local Signalroom app, then bring the resulting JSON here when you want an easy-to-share library interface.</p>
+          </article>
+          <article class="method-item">
+            <span class="section-index">02 — PRIVATE BY DEFAULT</span>
+            <strong>Only your browser remembers.</strong>
+            <p>Imported studies are stored in this browser's IndexedDB. This site makes no API calls and does not send study data or video files to a server. Export a backup before clearing browser data.</p>
+          </article>
+          <article class="method-item">
+            <span class="section-index">03 — HUMAN JUDGMENT</span>
+            <strong>Patterns are prompts, not formulas.</strong>
+            <p>Automated transcripts and visual-analysis estimates can be wrong. Check them against the original; a single study does not prove what caused a video's performance.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Signalroom / a local research interface for <a href="https://github.com/jakeb144/reel-watcher" target="_blank" rel="noopener noreferrer">reel-watcher</a>.</p>
+      <p>Static GitHub Pages edition · no account, analytics, or external API.</p>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+      const databaseName = "signalroom-field-notes";
+      const storeName = "studies";
+      const maxFileSize = 50 * 1024 * 1024;
+      const elements = {
+        choose: document.getElementById("choose-files"),
+        export: document.getElementById("export-library"),
+        fileInput: document.getElementById("study-files"),
+        dropZone: document.getElementById("drop-zone"),
+        status: document.getElementById("status"),
+        list: document.getElementById("study-list"),
+        search: document.getElementById("search"),
+        filter: document.getElementById("filter"),
+        count: document.getElementById("metric-studies"),
+        runtime: document.getElementById("metric-runtime"),
+        transcripts: document.getElementById("metric-transcripts")
+      };
+      let records = [];
+
+      function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[character]);
+      }
+
+      function objectValue(value) {
+        return value !== null && typeof value === "object" && !Array.isArray(value) ? value : {};
+      }
+
+      function textValue(value, fallback = "Not detected") {
+        if (typeof value === "string" && value.trim()) return value.trim();
+        if (typeof value === "number" && Number.isFinite(value)) return String(value);
+        if (typeof value === "boolean") return value ? "Yes" : "No";
+        if (Array.isArray(value) && value.length) return value.map((item) => textValue(item, "")).filter(Boolean).join(", ");
+        return fallback;
+      }
+
+      function getPath(value, path) {
+        return path.split(".").reduce((current, part) => objectValue(current)[part], value);
+      }
+
+      function formatTime(seconds) {
+        if (typeof seconds !== "number" || !Number.isFinite(seconds)) return "";
+        const minutes = Math.floor(seconds / 60);
+        return `${minutes}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+      }
+
+      function formatDate(value) {
+        if (typeof value !== "string" || !value) return "Date not detected";
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric" }).format(date);
+      }
+
+      function safeSourceUrl(value) {
+        if (typeof value !== "string") return "";
+        try {
+          const url = new URL(value);
+          return url.protocol === "https:" && ["instagram.com", "www.instagram.com"].includes(url.hostname) ? url.href : "";
+        } catch {
+          return "";
+        }
+      }
+
+      function newId() {
+        return typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      }
+
+      function openDatabase() {
+        return new Promise((resolve, reject) => {
+          if (!("indexedDB" in window)) {
+            reject(new Error("This browser does not support a local study library."));
+            return;
+          }
+          const request = indexedDB.open(databaseName, 1);
+          request.onupgradeneeded = () => {
+            if (!request.result.objectStoreNames.contains(storeName)) request.result.createObjectStore(storeName, { keyPath: "id" });
+          };
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error || new Error("Could not open the local study library."));
+        });
+      }
+
+      async function readRecords() {
+        const database = await openDatabase();
+        try {
+          return await new Promise((resolve, reject) => {
+            const transaction = database.transaction(storeName, "readonly");
+            const request = transaction.objectStore(storeName).getAll();
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error || new Error("Could not read saved studies."));
+            transaction.onabort = () => reject(transaction.error || new Error("The browser could not read saved studies."));
+          });
+        } finally {
+          database.close();
+        }
+      }
+
+      async function writeRecords(items) {
+        const database = await openDatabase();
+        try {
+          await new Promise((resolve, reject) => {
+            const transaction = database.transaction(storeName, "readwrite");
+            const store = transaction.objectStore(storeName);
+            for (const item of items) store.put(item);
+            transaction.oncomplete = resolve;
+            transaction.onerror = () => reject(transaction.error || new Error("Could not save studies in this browser."));
+            transaction.onabort = () => reject(transaction.error || new Error("The browser canceled saving studies."));
+          });
+        } finally {
+          database.close();
+        }
+      }
+
+      async function removeRecord(id) {
+        const database = await openDatabase();
+        try {
+          await new Promise((resolve, reject) => {
+            const transaction = database.transaction(storeName, "readwrite");
+            transaction.objectStore(storeName).delete(id);
+            transaction.oncomplete = resolve;
+            transaction.onerror = () => reject(transaction.error || new Error("Could not remove the study."));
+            transaction.onabort = () => reject(transaction.error || new Error("The browser canceled removing the study."));
+          });
+        } finally {
+          database.close();
+        }
+      }
+
+      async function clearRecords() {
+        const database = await openDatabase();
+        try {
+          await new Promise((resolve, reject) => {
+            const transaction = database.transaction(storeName, "readwrite");
+            transaction.objectStore(storeName).clear();
+            transaction.oncomplete = resolve;
+            transaction.onerror = () => reject(transaction.error || new Error("Could not clear the library."));
+            transaction.onabort = () => reject(transaction.error || new Error("The browser canceled clearing the library."));
+          });
+        } finally {
+          database.close();
+        }
+      }
+
+      function showStatus(message, isError = false) {
+        elements.status.textContent = message;
+        elements.status.classList.toggle("error", isError);
+      }
+
+      function unwrapStudies(value, fileName) {
+        const items = Array.isArray(value) ? value : Array.isArray(objectValue(value).studies) ? value.studies : [value];
+        if (!items.length) throw new Error(`${fileName} contains no studies.`);
+        return items.map((item, index) => {
+          if (!item || typeof item !== "object" || Array.isArray(item)) throw new Error(`${fileName} has an invalid study at position ${index + 1}.`);
+          const looksLikeStudy = ["analysis", "post", "code", "url", "transcript", "frames"].some((key) => key in item);
+          if (!looksLikeStudy) throw new Error(`${fileName} does not look like reel-watcher study JSON.`);
+          return item;
+        });
+      }
+
+      async function importFiles(fileList) {
+        const files = Array.from(fileList);
+        if (!files.length) return;
+        if (files.some((file) => file.size > maxFileSize)) {
+          showStatus("A JSON file exceeds the 50 MB per-file limit. Choose smaller study files.", true);
+          return;
+        }
+        elements.choose.disabled = true;
+        showStatus(`Reading ${files.length} JSON file${files.length === 1 ? "" : "s"} locally…`);
+        try {
+          const imported = [];
+          for (const file of files) {
+            const parsed = JSON.parse(await file.text());
+            const studies = unwrapStudies(parsed, file.name);
+            for (const study of studies) {
+              const code = typeof study.code === "string" || typeof study.code === "number" ? String(study.code).trim() : "";
+              imported.push({
+                id: code ? `code:${code}` : `local:${newId()}`,
+                importedAt: new Date().toISOString(),
+                fileName: file.name,
+                study
+              });
+            }
+          }
+          await writeRecords(imported);
+          await refreshLibrary();
+          showStatus(`Imported ${imported.length} study${imported.length === 1 ? "" : "ies"} from ${files.length} file${files.length === 1 ? "" : "s"}. Saved only in this browser.`);
+        } catch (error) {
+          showStatus(error instanceof Error ? error.message : "Could not import those study files.", true);
+        } finally {
+          elements.choose.disabled = false;
+          elements.fileInput.value = "";
+        }
+      }
+
+      function studyTitle(record) {
+        const study = objectValue(record.study);
+        const caption = objectValue(study.post).caption;
+        return typeof caption === "string" && caption.trim() ? caption.trim() : `Video study ${textValue(study.code, record.id)}`;
+      }
+
+      function durationOf(study) {
+        const seconds = getPath(study, "post.duration_s") ?? getPath(study, "facts.duration_s");
+        return typeof seconds === "number" && Number.isFinite(seconds) ? seconds : 0;
+      }
+
+      function renderBeatList(beats) {
+        if (!Array.isArray(beats) || !beats.length) return "<p>No structure beats detected.</p>";
+        return `<ol class="beat-list">${beats.map((beat) => {
+          const item = objectValue(beat);
+          return `<li><time>${escapeHtml(formatTime(item.t))}</time><div><strong>${escapeHtml(textValue(item.beat))}</strong><p>${escapeHtml(textValue(item.what))}</p></div></li>`;
+        }).join("")}</ol>`;
+      }
+
+      function renderStudy(record, index) {
+        const study = objectValue(record.study);
+        const analysis = objectValue(study.analysis);
+        const post = objectValue(study.post);
+        const hook = objectValue(analysis.hook);
+        const cta = objectValue(analysis.cta);
+        const takeaway = objectValue(analysis.takeaway);
+        const beats = Array.isArray(analysis.structure_beats) ? analysis.structure_beats : [];
+        const source = safeSourceUrl(study.url);
+        const author = typeof post.author === "string" && post.author ? `@${post.author}` : "Creator not detected";
+        const date = post.post_date ? ` · ${formatDate(post.post_date)}` : "";
+        const duration = durationOf(study);
+        const meta = `${author}${date}${duration ? ` · ${Math.round(duration)} sec` : ""}`;
+        const hookText = textValue(hook.spoken, textValue(hook.on_screen, textValue(hook.visual)));
+        const ctaText = textValue(cta.spoken, textValue(cta.on_screen));
+        const takeawayText = textValue(takeaway.insight);
+        const transcriptText = textValue(getPath(study, "transcript.text"), "");
+        const studyId = escapeHtml(record.id);
+        const frames = Array.isArray(study.frames) ? study.frames : [];
+        const frameSummary = frames.length ? `<p>${escapeHtml(frames.length)} frame notes saved.</p>` : "<p>No frame notes detected.</p>";
+        const sourceLink = source ? `<a class="small-button" href="${escapeHtml(source)}" target="_blank" rel="noopener noreferrer">Open original ↗</a>` : "";
+        const title = studyTitle(record);
+
+        return `<article class="study-card">
+          <div class="study-head">
+            <div>
+              <span class="study-index">STUDY ${String(index + 1).padStart(2, "0")} / ${escapeHtml(textValue(study.code, "LOCAL"))}</span>
+              <h3 class="study-title">${escapeHtml(title)}</h3>
+              <p class="study-meta">${escapeHtml(meta)}</p>
+            </div>
+            <div class="study-actions">
+              ${sourceLink}
+              <button class="small-button" type="button" data-action="download" data-id="${studyId}">Download JSON</button>
+              <button class="small-button" type="button" data-action="remove" data-id="${studyId}">Remove</button>
+            </div>
+          </div>
+          <div class="data-ribbon">
+            <span><b>HOOK</b>${escapeHtml(hookText)}</span>
+            <span><b>FORM</b>${escapeHtml(textValue(analysis.format))}</span>
+            <span><b>CTA</b>${escapeHtml(ctaText)}</span>
+          </div>
+          <details class="study-details">
+            <summary>Open field notes</summary>
+            <div class="detail-grid">
+              <div class="detail-cell"><span class="field-label">OPENING HOOK · ${escapeHtml(textValue(hook.type))}</span><p><strong>Spoken:</strong> ${escapeHtml(textValue(hook.spoken))}</p><p><strong>On screen:</strong> ${escapeHtml(textValue(hook.on_screen))}</p><p><strong>Visual:</strong> ${escapeHtml(textValue(hook.visual))}</p></div>
+              <div class="detail-cell"><span class="field-label">WHY IT MAY HOLD ATTENTION</span><p>${escapeHtml(textValue(analysis.why_it_works))}</p><p><strong>Observed form:</strong> ${escapeHtml(textValue(analysis.format))}</p><p>${escapeHtml(textValue(analysis.graphics_motion))}</p></div>
+              <div class="detail-cell"><span class="field-label">ENDING &amp; CALL TO ACTION</span><p><strong>Spoken:</strong> ${escapeHtml(textValue(cta.spoken))}</p><p><strong>On screen:</strong> ${escapeHtml(textValue(cta.on_screen))}</p><p><strong>Comment word:</strong> ${escapeHtml(textValue(cta.comment_word))}</p><p>${escapeHtml(textValue(cta.link_or_follow))}</p></div>
+              <div class="detail-cell"><span class="field-label">STRUCTURE BEATS</span>${renderBeatList(beats)}</div>
+              <div class="detail-cell"><span class="field-label">TAKEAWAY FOR YOUR RESEARCH</span><p>${escapeHtml(takeawayText)}</p><p><strong>Possible thing to test:</strong> ${escapeHtml(textValue(takeaway.action))}</p></div>
+              <div class="detail-cell"><span class="field-label">MORE OBSERVATIONS</span>${frameSummary}<p><strong>Shot types:</strong> ${escapeHtml(textValue(analysis.shot_types))}</p><p><strong>Setting:</strong> ${escapeHtml(textValue(analysis.setting))}</p><p><strong>Audio:</strong> ${escapeHtml(textValue(getPath(study, "music_sfx.music")))}</p></div>
+            </div>
+            ${transcriptText ? `<details class="transcript"><summary>Transcript${study.transcript && study.transcript.language ? ` · ${escapeHtml(study.transcript.language)}` : ""}</summary><p>${escapeHtml(transcriptText)}</p></details>` : ""}
+          </details>
+          <p class="caveat">Automated transcript and visual-analysis estimates can be wrong. Check them against the original; this study does not prove what caused a video's performance.</p>
+        </article>`;
+      }
+
+      function matchesFilter(record, query, filter) {
+        const study = objectValue(record.study);
+        const haystack = [
+          studyTitle(record),
+          getPath(study, "post.author"),
+          getPath(study, "analysis.hook.spoken"),
+          getPath(study, "analysis.hook.on_screen"),
+          getPath(study, "analysis.takeaway.insight"),
+          study.code
+        ].map((value) => textValue(value, "")).join(" ").toLowerCase();
+        if (query && !haystack.includes(query)) return false;
+        if (filter === "transcript" && !getPath(study, "transcript.text")) return false;
+        if (filter === "takeaway" && !getPath(study, "analysis.takeaway.insight")) return false;
+        return true;
+      }
+
+      function render() {
+        const query = elements.search.value.trim().toLowerCase();
+        const filter = elements.filter.value;
+        const visible = records
+          .filter((record) => matchesFilter(record, query, filter))
+          .sort((a, b) => String(b.importedAt).localeCompare(String(a.importedAt)));
+        elements.count.textContent = String(records.length);
+        elements.transcripts.textContent = String(records.filter((record) => Boolean(getPath(record.study, "transcript.text"))).length);
+        const totalMinutes = Math.round(records.reduce((total, record) => total + durationOf(record.study), 0) / 60);
+        elements.runtime.textContent = totalMinutes ? String(totalMinutes) : "—";
+        elements.export.disabled = records.length === 0;
+
+        if (!records.length) {
+          elements.list.innerHTML = `<div class="empty-state"><strong>Your field notes start here.</strong><p>Import a reel-watcher JSON file to build a private, searchable study library in this browser.</p></div>`;
+          return;
+        }
+        if (!visible.length) {
+          elements.list.innerHTML = `<div class="empty-state"><strong>No studies match that view.</strong><p>Try a different search or filter.</p></div>`;
+          return;
+        }
+        elements.list.innerHTML = visible.map(renderStudy).join("");
+      }
+
+      async function refreshLibrary() {
+        records = await readRecords();
+        render();
+      }
+
+      function downloadJson(value, filename) {
+        const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: "application/json" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      elements.choose.addEventListener("click", () => elements.fileInput.click());
+      elements.fileInput.addEventListener("change", (event) => importFiles(event.target.files));
+      elements.export.addEventListener("click", () => {
+        if (records.length) downloadJson(records.map((record) => record.study), "signalroom-reel-studies.json");
+      });
+      elements.search.addEventListener("input", render);
+      elements.filter.addEventListener("change", render);
+      elements.list.addEventListener("click", async (event) => {
+        const button = event.target.closest("button[data-action]");
+        if (!button) return;
+        const record = records.find((item) => item.id === button.dataset.id);
+        if (!record) return;
+        try {
+          if (button.dataset.action === "download") {
+            downloadJson(record.study, `${String(record.study.code || "signalroom-study").replace(/[^a-zA-Z0-9._-]/g, "-")}.json`);
+          } else if (button.dataset.action === "remove") {
+            await removeRecord(record.id);
+            await refreshLibrary();
+            showStatus("Study removed from this browser.");
+          }
+        } catch (error) {
+          showStatus(error instanceof Error ? error.message : "Could not update the local library.", true);
+        }
+      });
+      elements.dropZone.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        elements.dropZone.classList.add("is-dragging");
+      });
+      elements.dropZone.addEventListener("dragleave", () => elements.dropZone.classList.remove("is-dragging"));
+      elements.dropZone.addEventListener("drop", (event) => {
+        event.preventDefault();
+        elements.dropZone.classList.remove("is-dragging");
+        const jsonFiles = Array.from(event.dataTransfer.files).filter((file) => file.name.toLowerCase().endsWith(".json") || file.type === "application/json");
+        if (!jsonFiles.length) {
+          showStatus("Choose JSON study files; video files are not accepted here.", true);
+          return;
+        }
+        void importFiles(jsonFiles);
+      });
+
+      refreshLibrary().then(() => showStatus("Private browser library ready. Imported studies stay on this device."))
+        .catch((error) => showStatus(error instanceof Error ? error.message : "Could not load the local study library.", true));
+    })();
+  </script>
+</body>
+</html>
